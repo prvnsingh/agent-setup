@@ -1,0 +1,22 @@
+{
+  "providers": {
+    "local": {
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat $HOME/.config/llm/api-key",
+      "models": [
+        {
+          "id": "qwen3.6-35b-a3b",
+          "name": "Qwen3.6 35B-A3B (local)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 65536,
+          "maxTokens": 16384,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "samplingParams": { "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0 },
+          "samplingParamsByThinkingLevel": { "off": { "temperature": 0.7, "top_p": 0.8 } }
+        }
+      ]
+    }
+  }
+}

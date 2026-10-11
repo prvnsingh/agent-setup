@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node (sandbox extension deps are installed by scripts/05-pi.sh)
+node_modules/
+
+# Secrets and local state never belong here (they live in ~/.config and hub folders)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log

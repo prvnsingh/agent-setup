@@ -1,0 +1,12 @@
+[wsl2]
+memory=24GB
+processors=8
+swap=8GB
+networkingMode=nat
+dnsTunneling=true
+firewall=true
+autoProxy=true
+
+[experimental]
+autoMemoryReclaim=gradual
+sparseVhd=true

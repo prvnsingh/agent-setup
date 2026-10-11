@@ -1,0 +1,17 @@
+# Local hardening on top of the upstream Langfuse compose file (kept unmodified for easy updates):
+# - every port bound to 127.0.0.1 only
+# - on-demand: nothing auto-starts with WSL; use bin/langfuse up / down
+services:
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:3000:3000
+    restart: "no"
+  minio:
+    ports: !override
+      - 127.0.0.1:9090:9000
+      - 127.0.0.1:9091:9001
+    restart: "no"
+  langfuse-worker: { restart: "no" }
+  clickhouse: { restart: "no" }
+  redis: { restart: "no" }
+  postgres: { restart: "no" }

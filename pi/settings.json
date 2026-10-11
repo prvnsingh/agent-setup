@@ -1,0 +1,10 @@
+{
+  "defaultProvider": "local",
+  "defaultModel": "qwen3.6-35b-a3b",
+  "defaultThinkingLevel": "low",
+  "showCacheMissNotices": true,
+  "enableInstallTelemetry": false,
+  "defaultProjectTrust": "ask",
+  "quietStartup": "header",
+  "extensions": ["-builtin:codemode", "-builtin:tool-search"]
+}

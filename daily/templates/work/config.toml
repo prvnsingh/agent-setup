@@ -1,0 +1,21 @@
+# Work hub config. Secrets go in .env (see .env.example), never here.
+retention_days = 14
+
+[github]
+user = "PravFugro"                     # gh account used for this hub
+owners = ["fugro"]                     # limit PR searches to these orgs
+repos = ["fugro/fugro.de.virgeo.webapp", "fugro/fugro.de.virgeo.infra"]
+merged_days = 2
+
+[jira]
+jql = "assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC, updated DESC"
+max_results = 40
+
+[notion]
+days = 3
+
+[outlook]
+mail_days = 2
+
+# [sources]
+# enabled = ["github", "jira", "notion", "outlook", "tasks"]   # override the default list

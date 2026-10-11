@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Local LLM router on 127.0.0.1:8080 (OpenAI + Anthropic compatible API).
+# Models and their flags live in config/models.ini; a model loads on first request
+# and is unloaded after SLEEP_IDLE seconds of inactivity, freeing GPU + RAM.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+exec llama-server \
+  --models-preset "${PRESETS:-$ROOT/config/models.ini}" \
+  --models-max 1 \
+  --sleep-idle-seconds "${SLEEP_IDLE:-1800}" \
+  --host 127.0.0.1 --port "${PORT:-8080}" \
+  --api-key-file "${KEY_FILE:-$HOME/.config/llm/api-key}" \
+  --cors-origins localhost --no-cors-credentials \
+  "$@"

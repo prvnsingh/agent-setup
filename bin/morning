@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Morning briefs: sync work/personal sources, then write briefs + radar with the local LLM.
+# Usage: morning [--only work,personal,radar] [--dry-run] [--force]
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOG_DIR="$HOME/.local/state/daily"; mkdir -p "$LOG_DIR"
+export PATH="$HOME/.local/bin:$PATH"
+uv run --quiet --project "$ROOT/daily" daily morning "$@" 2>&1 | tee -a "$LOG_DIR/morning-$(date +%F).log"

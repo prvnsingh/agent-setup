@@ -1,0 +1,46 @@
+# Personal hub config. Secrets go in .env, never here.
+retention_days = 14
+
+[notion]
+days = 3
+
+[radar]
+days = 3          # look-back window; covers Monday after a weekend
+keywords = ["llm", "agent", "coding", "qwen", "llama.cpp", "gguf", "quantiz", "moe", "mcp", "geospatial",
+            "remote sensing", "earth observation", "satellite", "lidar", "point cloud", "segmentation",
+            "foundation model", "rag", "inference", "open-weight", "open source"]
+
+[[radar.feeds]]
+name = "Hugging Face blog"
+url = "https://huggingface.co/blog/feed.xml"
+
+[[radar.feeds]]
+name = "Simon Willison"
+url = "https://simonwillison.net/atom/everything/"
+filter = true
+
+[[radar.feeds]]
+name = "Qwen blog"
+url = "https://qwenlm.github.io/blog/index.xml"
+
+[[radar.feeds]]
+name = "arXiv cs.CL"
+url = "https://rss.arxiv.org/rss/cs.CL"
+filter = true
+
+[[radar.feeds]]
+name = "arXiv cs.CV"
+url = "https://rss.arxiv.org/rss/cs.CV"
+filter = true
+
+[[radar.feeds]]
+name = "llama.cpp releases"
+url = "https://github.com/ggml-org/llama.cpp/releases.atom"
+
+[[radar.feeds]]
+name = "OpenCode releases"
+url = "https://github.com/sst/opencode/releases.atom"
+
+[[radar.feeds]]
+name = "Unsloth releases"
+url = "https://github.com/unslothai/unsloth/releases.atom"
