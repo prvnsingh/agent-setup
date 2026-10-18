@@ -1,22 +1,35 @@
 /**
- * Guard: keep the personal agent away from secrets and work data.
+ * Guard: keep the agent away from secrets, private data and its own configuration.
  *
- * - read/write/edit/grep/find/ls on protected paths are blocked outright.
+ * - read/write/edit/grep/find/ls on protected paths are blocked outright. Protected = built-in credential
+ *   locations + every path listed in ~/.config/agent-setup/protected-paths (shared with the sandbox).
+ * - write/edit on agent configuration (~/.pi/agent, the agent-setup repo's pi/, any .pi/ folder) is blocked.
  * - bash commands that look destructive, publish something, or touch protected paths need confirmation
  *   (blocked when there is no UI, e.g. print/JSON mode).
  * This is a tripwire, not a sandbox: bash can still reach anything the user can. OS isolation comes from
  * the sandbox extension.
  */
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const HOME = homedir();
-const PROTECTED_DIRS = [
-  ".ssh", ".aws", ".gnupg", ".config/gh", ".config/llm", ".config/langfuse", ".pi/agent/auth.json",
-  ".claude", ".claude-personal", ".docker", "code/work",
-].map((p) => resolve(HOME, p));
+const DEFAULT_PROTECTED = [
+  ".ssh", ".aws", ".gnupg", ".docker", ".kube", ".netrc", ".git-credentials", ".config/gh", ".config/llm",
+  ".config/langfuse", ".pi/agent/auth.json", ".claude",
+];
+const USER_PROTECTED_FILE = resolve(HOME, ".config/agent-setup/protected-paths");
+
+/** Extra protected paths from the user's local list: one per line, `~` allowed, `#` starts a comment. */
+function userProtected(): string[] {
+  if (!existsSync(USER_PROTECTED_FILE)) return [];
+  return readFileSync(USER_PROTECTED_FILE, "utf8").split("\n")
+    .map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
+}
+
+const PROTECTED_DIRS = [...DEFAULT_PROTECTED, ...userProtected()]
+  .map((p) => resolve(HOME, p.replace(/^~\/?/, "")));
 const SECRET_FILE = /^\.env(\..+)?$|\.pem$|\.key$|^id_(rsa|ed25519)/;
 const SAFE_ENV = /\.(example|sample|template)$/;
 
@@ -57,7 +70,7 @@ export default function (pi: ExtensionAPI) {
     if (["read", "write", "edit", "grep", "find", "ls"].includes(event.toolName)) {
       const path = (input.path ?? input.file_path ?? ".") as string;
       if (isProtected(path, ctx.cwd)) {
-        return { block: true, reason: `"${path}" is protected (secrets or work data) and off-limits to this agent` };
+        return { block: true, reason: `"${path}" is protected (secrets or private data) and off-limits to this agent` };
       }
       if (["write", "edit"].includes(event.toolName) && isSelfConfig(path, ctx.cwd)) {
         return { block: true, reason: `"${path}" is agent/sandbox configuration; only the user changes it` };

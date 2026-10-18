@@ -12,6 +12,8 @@
  * Config files (merged, project takes precedence):
  * - ~/.pi/agent/extensions/sandbox.json (global)
  * - <cwd>/.pi/sandbox.json (project-local)
+ * - ~/.config/agent-setup/protected-paths (agent-setup addition): extra paths appended to
+ *   filesystem.denyRead, one per line. The guard extension reads the same file.
  *
  * Example .pi/sandbox.json:
  * ```json
@@ -43,6 +45,7 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { SandboxManager, type SandboxRuntimeConfig } from "@anthropic-ai/sandbox-runtime";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -99,7 +102,22 @@ function loadConfig(cwd: string): SandboxConfig {
 		}
 	}
 
-	return deepMerge(deepMerge(DEFAULT_CONFIG, globalConfig), projectConfig);
+	const merged = deepMerge(deepMerge(DEFAULT_CONFIG, globalConfig), projectConfig);
+	merged.filesystem = {
+		...merged.filesystem,
+		denyRead: [...(merged.filesystem?.denyRead ?? []), ...userProtectedPaths()],
+	} as SandboxConfig["filesystem"];
+	return merged;
+}
+
+/** agent-setup: extra read-denied paths shared with guard.ts (one per line, `#` comments). */
+function userProtectedPaths(): string[] {
+	const file = join(homedir(), ".config", "agent-setup", "protected-paths");
+	if (!existsSync(file)) return [];
+	return readFileSync(file, "utf-8")
+		.split("\n")
+		.map((line) => line.replace(/#.*/, "").trim())
+		.filter(Boolean);
 }
 
 function deepMerge(base: SandboxConfig, overrides: Partial<SandboxConfig>): SandboxConfig {

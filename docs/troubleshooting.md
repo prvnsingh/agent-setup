@@ -37,10 +37,10 @@ uptime -p                                           # "up 3 minutes" = WSL just 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Garbage or repeated tokens | CUDA 13.2 bug with IQ quants | Use CUDA 13.3+, rebuild with `scripts/03` |
-| Suddenly 5–10× slower | Windows silently spilled VRAM into shared system RAM (no OOM error) | Keep `n-cpu-moe ≥ 22` in `config/models.ini` unless you benchmark. Check GPU memory with `nvidia-smi` |
+| Much slower than usual | Windows silently spills VRAM into shared system RAM instead of failing with out-of-memory | Raise `n-cpu-moe` in `config/models.ini` (22 on the 12 GB reference GPU). Keep dedicated GPU memory below its total in `nvidia-smi` |
 | First request takes ~20 s | Cold model load (router mode) | Expected. Later requests are fast until the 30-min idle unload |
 | OpenCode / Claude Code fail with "system message must be first" | Qwen chat-template limitation | Use pi (see [decisions](decisions.md)) |
-| `nvidia-smi: command not found` | `/usr/lib/wsl/lib` isn't on PATH (`appendWindowsPath=false`) | Use `/usr/lib/wsl/lib/nvidia-smi`. CUDA itself finds the library through ld.so config |
+| `nvidia-smi: command not found` | WSL ships it in `/usr/lib/wsl/lib`, which isn't always on PATH | Use `/usr/lib/wsl/lib/nvidia-smi`. CUDA itself finds the libraries through the ld.so config |
 
 ## Langfuse
 
@@ -57,7 +57,7 @@ uptime -p                                           # "up 3 minutes" = WSL just 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `docker` conflicts, wrong socket, or dangling binaries | Docker Desktop's WSL integration is also on | Turn it off for Ubuntu in Docker Desktop, then re-run `scripts/04-docker.sh` (it cleans up leftover links) |
-| Image pulls fail with TLS/proxy errors | Corporate proxy | Configure the proxy for `dockerd` (systemd drop-in) |
+| Image pulls fail with TLS/proxy errors | A network proxy intercepts TLS | Configure the proxy for `dockerd` (systemd drop-in) |
 
 ## Testing the sandbox
 

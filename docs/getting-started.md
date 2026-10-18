@@ -1,6 +1,6 @@
-# Getting started: daily commands
+# Getting started
 
-Copy-paste commands for using the stack day to day. Run them from the repo root (`cd ~/code/personal/agent-setup`) unless noted. Setup is in [setup.md](setup.md), and fixes are in [troubleshooting.md](troubleshooting.md).
+Copy-paste commands for using the stack day to day: the model server, the agent, tracing and morning briefs. Run them from the repo root (`cd agent-setup`) unless noted. Setup is in [setup.md](setup.md), and fixes are in [troubleshooting.md](troubleshooting.md).
 
 ## 1. Start, stop, status
 
@@ -11,7 +11,7 @@ Nothing starts by itself, and a WSL restart stops everything. Start what you nee
 | Start model server | `nohup bin/llm-serve >> ~/src/llm-serve.log 2>&1 &` |
 | Is it up? | `curl -s localhost:8080/health` → `{"status":"ok"}` |
 | Is the model loaded? | `curl -s -H "Authorization: Bearer $(cat ~/.config/llm/api-key)" localhost:8080/v1/models \| grep -o '"value":"[a-z]*"'` |
-| Stop model server | `pkill -f 'llama-server --models-preset'` |
+| Stop model server | `pkill -x llama-server` |
 | Start Langfuse | `bin/langfuse up` (UI ready in ~15 s) |
 | Langfuse status | `bin/langfuse status` |
 | Stop Langfuse (keeps data) | `bin/langfuse down` |
@@ -23,7 +23,7 @@ The model loads on the first request (~20 s) and unloads after 30 min idle, whic
 
 ### Everyday use
 ```bash
-cd ~/code/personal/my-project
+cd ~/projects/my-project
 pi                                   # interactive session in this project
 pi "explain the structure of this repo"   # start with a first message
 pi -c                                # continue the last session here
@@ -57,7 +57,7 @@ Global `pi/AGENTS.md` tells pi: *if `PLAN.md` exists, do one unchecked step, tic
 |---|---|---|
 | Network (bash) | GitHub, npm, PyPI | Everything else, including localhost (LLM, Langfuse, Docker) |
 | Writes (bash) | The project folder, `/tmp`, `~/.npm`, `~/.cache` | Everything else. `.env*`, keys, `.git/hooks` and `.pi/` even inside the project |
-| Reads | Most of the system | `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.config/{gh,llm,langfuse}`, `~/.claude*`, `~/code/work`, pi `auth.json` (they show up empty) |
+| Reads | Most of the system | `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.config/{gh,llm,langfuse}`, `~/.claude`, pi `auth.json`, plus your `~/.config/agent-setup/protected-paths` (they show up empty) |
 | Agent config | Read | Write/edit of `~/.pi/agent/**`, the repo's `pi/` and `.pi/` folders |
 
 If a project needs more, the **user** creates `<project>/.pi/sandbox.json`, which is merged over the global policy. For example:
@@ -104,7 +104,7 @@ bin/morning --only radar             # just one (work, personal, radar)
 bin/morning --dry-run                # sync sources, show counts, no LLM
 bin/morning --force                  # rewrite today's briefs
 ```
-Output: `~/code/work/daily/briefs/<date>.md`, `~/code/personal/daily/briefs/<date>.md` and `~/code/personal/daily/radar/<date>.md`. Logs: `~/.local/state/daily/morning-<date>.log`.
+Output: `<work hub>/briefs/<date>.md`, `<personal hub>/briefs/<date>.md` and `<personal hub>/radar/<date>.md` (hubs default to `~/daily/work` and `~/daily/personal`). Logs: `~/.local/state/daily/morning-<date>.log`.
 
 Sources that aren't configured are skipped. Fill in the hub `.env` and `config.toml` to enable them (see [setup.md § Configure](setup.md#4-configure)).
 
@@ -113,14 +113,14 @@ Sources that aren't configured are skipped. Fill in the hub `.env` and `config.t
 ```bash
 tail -f ~/src/llm-serve.log                      # requests, load/unload, prompt-cache reuse (look for f_keep)
 grep -E 'eval time|prompt eval' ~/src/llm-serve.log | tail -4   # tok/s for recent requests
-llama-bench -m ~/models/qwen3.6-35b-a3b/*.gguf -ngl 99 --n-cpu-moe 22 -fa on   # raw speed benchmark (stop llm-serve first)
+llama-bench -m "${MODELS_DIR:-$HOME/models}"/qwen3.6-35b-a3b/*.gguf -ngl 99 --n-cpu-moe 22 -fa on   # raw speed benchmark (stop llm-serve first)
 ```
 Presets live in `config/models.ini`. Restart `llm-serve` after editing it.
 
 ## 6. Daily routine (suggested)
 
 ```bash
-cd ~/code/personal/agent-setup
+cd agent-setup
 nohup bin/llm-serve >> ~/src/llm-serve.log 2>&1 &
 bin/morning                  # read briefs while you get coffee
 bin/langfuse up              # only when you want to inspect agent runs

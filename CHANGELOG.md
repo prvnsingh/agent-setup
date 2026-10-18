@@ -8,37 +8,18 @@ What changed in the stack, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-## 2026-10-11
+## 2026-10-11: initial public release
 
 ### Added
-- Repo documentation set: `README.md`, `docs/{architecture,setup,getting-started,troubleshooting,decisions}.md`, `CHANGELOG.md`, `AGENTS.md` + `CLAUDE.md` ([ADR-012](docs/decisions.md#adr-012-documentation-and-change-tracking-scheme)).
-- `pi/`: pi config and extensions are now versioned in the repo. `scripts/05-pi.sh` installs pi and symlinks them into `~/.pi/agent` ([ADR-011](docs/decisions.md#adr-011-the-repo-is-the-source-of-truth-for-pi-config)).
-- `wsl/`: reference copies of `.wslconfig` and `/etc/wsl.conf`.
-- Agent sandbox: pi's official `sandbox` extension with `@anthropic-ai/sandbox-runtime` 0.0.79 and a global policy in `pi/extensions/sandbox.json` ([ADR-010](docs/decisions.md#adr-010-agent-sandbox-official-bash-sandbox--guard)).
-- Self-hosted Langfuse 4.56 (`bin/langfuse`, `langfuse/`), localhost-only, on demand ([ADR-009](docs/decisions.md#adr-009-self-hosted-langfuse-v4-fed-by-a-custom-otlp-pi-extension)).
-- `scripts/04-docker.sh`: Docker Engine + NVIDIA Container Toolkit + bubblewrap/socat ([ADR-007](docs/decisions.md#adr-007-docker-engine-inside-wsl-not-docker-desktop)).
-- Morning briefs: the `daily/` package, `bin/morning` and `bin/daily-init`, with hub templates for work and personal ([ADR-008](docs/decisions.md#adr-008-morning-briefs-as-a-small-python-tool-with-plain-folder-hubs)).
-- `bin/llm-serve` + `config/models.ini`: llama-server router mode with idle unload ([ADR-004](docs/decisions.md#adr-004-llama-server-router-mode-instead-of-llama-swap)).
-- pi 1.1.0 with the `local` provider, global `AGENTS.md` and the `guard.ts` extension ([ADR-005](docs/decisions.md#adr-005-pi-as-the-local-agent-harness)).
-
-### Changed
-- `PLAN.md` was split into `ROADMAP.md` (status + next steps) and the docs above. The rename also stops pi's "follow PLAN.md" rule from treating it as a task list.
-- `langfuse.ts` rewritten from the legacy ingestion API to OTLP (`/api/public/otel/v1/traces`), because Langfuse v4 rejects legacy trace events.
-- `pi/models.json` reads the API key with `$HOME` instead of a hard-coded home path.
-
-### Fixed
-- Langfuse token totals were double-counted: `input` now excludes cache reads.
-- Langfuse traces for runs aborted before the end are now closed on session shutdown.
+- **Inference:** CUDA toolkit + llama.cpp build scripts with GPU-architecture detection (`scripts/01`, `03`), model download (`scripts/02`), and the llama-server router with idle unload (`bin/llm-serve`, `config/models.ini` with `${MODELS_DIR}`) ([ADR-002](docs/decisions.md#adr-002-run-inference-natively-with-llamacpp)–[004](docs/decisions.md#adr-004-llama-server-router-mode-instead-of-llama-swap)).
+- **Agent:** pi config versioned in `pi/` and symlinked into `~/.pi/agent` by `scripts/05-pi.sh` ([ADR-005](docs/decisions.md#adr-005-pi-as-the-local-agent-harness), [ADR-011](docs/decisions.md#adr-011-the-repo-is-the-source-of-truth-for-pi-config)).
+- **Agent safety:** the `guard.ts` extension and pi's official bash sandbox (`@anthropic-ai/sandbox-runtime` 0.0.79), sharing an optional `~/.config/agent-setup/protected-paths` list ([ADR-010](docs/decisions.md#adr-010-agent-sandbox-official-bash-sandbox--guard)).
+- **Observability:** self-hosted Langfuse 4.56 (`bin/langfuse`, localhost-only override) and the `langfuse.ts` OTLP exporter ([ADR-009](docs/decisions.md#adr-009-self-hosted-langfuse-v4-fed-by-a-custom-otlp-pi-extension)).
+- **Containers:** Docker Engine + NVIDIA Container Toolkit + bubblewrap/socat (`scripts/04`) ([ADR-007](docs/decisions.md#adr-007-docker-engine-inside-wsl-not-docker-desktop)).
+- **Briefs:** the `daily` package (work brief, personal brief, radar) with hub templates, `profile.md`-driven prompts, `bin/morning` and `bin/daily-init` ([ADR-008](docs/decisions.md#adr-008-morning-briefs-as-a-small-python-tool-with-plain-folder-hubs), [ADR-014](docs/decisions.md#adr-014-python-quality-bar-for-daily)).
+- **Project:** docs (setup, getting started, architecture, troubleshooting, decisions), ROADMAP, AGENTS.md, CONTRIBUTING, SECURITY, MIT license, CI (ruff, mypy, pytest, shellcheck, hygiene checks) ([ADR-012](docs/decisions.md#adr-012-documentation-and-change-tracking-scheme), [ADR-013](docs/decisions.md#adr-013-open-source-with-personal-settings-kept-outside-the-repo)).
 
 ### Security
-- Guard blocks the agent from writing or editing its own config: `~/.pi/agent/**`, the repo's `pi/` (symlinks resolved) and any `.pi/` folder.
-- Guard protects `~/.config/langfuse`.
-- Sandbox: secrets and work directories show up empty, writes are limited to the project, `/tmp` and caches, and the network is limited to GitHub, npm and PyPI. Escape tests passed.
-
-## 2026-10-10
-
-### Added
-- `scripts/01-system-packages.sh`: build tools + CUDA 13.3 toolkit from NVIDIA's WSL-Ubuntu repo.
-- `scripts/02-download-model.sh`: Qwen3.6-35B-A3B UD-IQ4_XS GGUF ([ADR-003](docs/decisions.md#adr-003-qwen36-35b-a3b-ud-iq4_xs-with-moe-expert-offload)).
-- `scripts/03-build-llama-cpp.sh`: llama.cpp built with CUDA for `sm_89` ([ADR-002](docs/decisions.md#adr-002-run-inference-natively-with-llamacpp)).
-- WSL resources set in `.wslconfig`: 24 GB RAM, 8 CPUs, NAT.
+- Every service binds to `127.0.0.1`, the LLM API requires a key, and secrets live only in `~/.config/*` and hub `.env` files.
+- The agent can't edit its own configuration (`~/.pi/agent/**`, the repo's `pi/`, any `.pi/`).
+- Sandbox escape tests pass: denied paths show up empty, writes are limited to the project, `/tmp` and caches, and the network is limited to GitHub, npm and PyPI.

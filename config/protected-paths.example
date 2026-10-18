@@ -1,0 +1,8 @@
+# Extra paths the agent must never read or write, one per line (~ allowed, # for comments).
+# Copy to ~/.config/agent-setup/protected-paths. Both the guard (pi file tools) and the sandbox
+# (bash) read this file, on top of their built-in defaults (~/.ssh, ~/.aws, ~/.gnupg, credentials).
+#
+# Examples:
+#~/code/work            # an employer's code you don't want a personal agent to touch
+#~/.claude-work         # another tool's config/credentials
+#~/Documents/private

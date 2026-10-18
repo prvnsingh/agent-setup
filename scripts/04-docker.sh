@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Docker Engine inside WSL + NVIDIA Container Toolkit (Fugro Rulebook Steps 7a/7b),
+# Docker Engine inside WSL + NVIDIA Container Toolkit,
 # plus bubblewrap/socat for pi's OS-level sandbox.
 # Needs sudo. Safe to re-run.
 #
@@ -22,16 +22,20 @@ for link in $desktop_links; do
     exit 1
   fi
 done
-command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1 \
-  || { echo "nvidia-smi is not working in WSL - fix the Windows NVIDIA driver first."; exit 1; }
+NVSMI="$(command -v nvidia-smi || echo /usr/lib/wsl/lib/nvidia-smi)"   # WSL ships it outside PATH
+if ! "$NVSMI" -L >/dev/null 2>&1; then
+  echo "nvidia-smi is not working in WSL - fix the Windows NVIDIA driver first."; exit 1
+fi
 sudo -v   # ask for the password once, up front
 if [ -n "$desktop_links" ]; then
-  echo "Removing leftover Docker Desktop links:"; echo "$desktop_links" | sed 's/^/  /'
+  echo "Removing leftover Docker Desktop links:"
+  # shellcheck disable=SC2086  # one link per word
+  printf '  %s\n' $desktop_links
   # shellcheck disable=SC2086
   sudo rm -f $desktop_links
 fi
 
-# --- 7a: Docker Engine from Docker's official apt repo ----------------------------------------
+# --- Docker Engine from Docker's official apt repo ----------------------------------------
 say "Adding Docker apt repository"
 sudo install -m 0755 -d /etc/apt/keyrings
 if [ ! -f /etc/apt/keyrings/docker.asc ]; then
@@ -41,7 +45,7 @@ fi
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
   | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 
-# --- 7b: NVIDIA Container Toolkit repo --------------------------------------------------------
+# --- NVIDIA Container Toolkit repo --------------------------------------------------------
 say "Adding NVIDIA Container Toolkit repository"
 if [ ! -f /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg ]; then
   curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
@@ -77,4 +81,4 @@ bwrap --version
 
 say "Done"
 echo "Open a NEW terminal (or run: newgrp docker) so 'docker' works without sudo."
-echo "If image pulls fail with TLS/proxy errors, the corporate proxy needs configuring for dockerd - tell Claude."
+echo "If image pulls fail with TLS/proxy errors, configure your proxy for dockerd (see docs/troubleshooting.md)."

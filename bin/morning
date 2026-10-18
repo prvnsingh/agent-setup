@@ -3,6 +3,9 @@
 # Usage: morning [--only work,personal,radar] [--dry-run] [--force]
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="${AGENT_SETUP_ENV:-$HOME/.config/agent-setup/env}"
+# shellcheck source=/dev/null
+[ -f "$ENV_FILE" ] && set -a && . "$ENV_FILE" && set +a
 LOG_DIR="$HOME/.local/state/daily"; mkdir -p "$LOG_DIR"
 export PATH="$HOME/.local/bin:$PATH"
 uv run --quiet --project "$ROOT/daily" daily morning "$@" 2>&1 | tee -a "$LOG_DIR/morning-$(date +%F).log"

@@ -13,3 +13,17 @@ node_modules/
 *.pem
 *.key
 *.log
+
+# Tooling caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Local-only files (personal settings live in ~/.config/agent-setup/, never here)
+.envrc
+.direnv/
+.pi/

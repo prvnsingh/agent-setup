@@ -11,7 +11,8 @@ init() {
   mkdir -p "$CFG"; chmod 700 "$CFG"
   [ -f "$ENV" ] && { echo "$ENV exists; not overwriting"; return; }
   r() { openssl rand -hex "$1"; }
-  local pk="pk-lf-$(r 12)" sk="sk-lf-$(r 24)" pw="$(r 12)"
+  local pk sk pw
+  pk="pk-lf-$(r 12)"; sk="sk-lf-$(r 24)"; pw="$(r 12)"
   umask 077
   cat > "$ENV" <<EOV
 TELEMETRY_ENABLED=false

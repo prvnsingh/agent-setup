@@ -24,9 +24,10 @@ git lfs install --skip-repo
 
 # Put nvcc on PATH for future shells.
 if ! grep -q '/usr/local/cuda/bin' ~/.zshrc; then
+  # shellcheck disable=SC2016  # write the literal $PATH into .zshrc
   echo 'export PATH="/usr/local/cuda/bin:$PATH"' >> ~/.zshrc
 fi
 
 echo
 /usr/local/cuda/bin/nvcc --version | tail -2
-nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+"$(command -v nvidia-smi || echo /usr/lib/wsl/lib/nvidia-smi)" --query-gpu=name,memory.total,driver_version --format=csv

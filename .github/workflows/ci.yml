@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: daily (lint, types, tests)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: daily
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest
+
+  shell:
+    name: shell scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x scripts/*.sh bin/*
+
+  hygiene:
+    name: no personal paths or secrets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: No absolute home paths in tracked files
+        run: |
+          if git grep -nE '/home/[A-Za-z0-9_.-]+/' -- . ':!*.lock'; then
+            echo "::error::Use \$HOME, ~ or a config variable instead of an absolute home path"; exit 1
+          fi
+      - name: No committed secrets
+        run: |
+          if git grep -nE '(sk-lf-[0-9a-f]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_|-----BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!bin/langfuse' ':!.github/workflows/ci.yml'; then
+            echo "::error::Possible secret committed"; exit 1
+          fi

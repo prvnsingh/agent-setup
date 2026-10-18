@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Create the work/personal hub folders from templates. Never overwrites existing files.
+# Create the morning-brief hub folders from templates. Never overwrites existing files.
+# Usage: daily-init [work] [personal]   (locations: DAILY_WORK_HUB / DAILY_PERSONAL_HUB)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-init() {  # template-name destination
-  mkdir -p "$2"
-  cp -r --update=none "$ROOT/daily/templates/$1/." "$2/"
-  [ -f "$2/.env" ] || { cp "$2/.env.example" "$2/.env"; }
-  chmod 600 "$2/.env"
-  mkdir -p "$2/raw" "$2/.cache" && chmod 700 "$2/.cache"
-  echo "ready: $2"
-}
-init work "${DAILY_WORK_HUB:-$HOME/code/work/daily}"
-init personal "${DAILY_PERSONAL_HUB:-$HOME/code/personal/daily}"
+ENV_FILE="${AGENT_SETUP_ENV:-$HOME/.config/agent-setup/env}"
+# shellcheck source=/dev/null
+[ -f "$ENV_FILE" ] && set -a && . "$ENV_FILE" && set +a
+export PATH="$HOME/.local/bin:$PATH"
+exec uv run --quiet --project "$ROOT/daily" daily init "$@"

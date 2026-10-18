@@ -2,18 +2,48 @@
   "enabled": true,
   "network": {
     "allowedDomains": [
-      "github.com", "*.github.com", "raw.githubusercontent.com", "objects.githubusercontent.com", "codeload.github.com",
-      "registry.npmjs.org", "*.npmjs.org", "registry.yarnpkg.com",
-      "pypi.org", "*.pypi.org", "files.pythonhosted.org"
+      "github.com",
+      "*.github.com",
+      "raw.githubusercontent.com",
+      "objects.githubusercontent.com",
+      "codeload.github.com",
+      "registry.npmjs.org",
+      "*.npmjs.org",
+      "registry.yarnpkg.com",
+      "pypi.org",
+      "*.pypi.org",
+      "files.pythonhosted.org"
     ],
     "deniedDomains": []
   },
   "filesystem": {
     "denyRead": [
-      "~/.ssh", "~/.aws", "~/.gnupg", "~/.docker", "~/.config/gh", "~/.config/llm", "~/.config/langfuse",
-      "~/.pi/agent/auth.json", "~/.claude", "~/.claude-personal", "~/code/work"
+      "~/.ssh",
+      "~/.aws",
+      "~/.gnupg",
+      "~/.docker",
+      "~/.kube",
+      "~/.netrc",
+      "~/.git-credentials",
+      "~/.config/gh",
+      "~/.config/llm",
+      "~/.config/langfuse",
+      "~/.pi/agent/auth.json",
+      "~/.claude"
     ],
-    "allowWrite": [".", "/tmp", "~/.npm", "~/.cache"],
-    "denyWrite": [".env", ".env.*", "*.pem", "*.key", ".git/hooks", ".pi"]
+    "allowWrite": [
+      ".",
+      "/tmp",
+      "~/.npm",
+      "~/.cache"
+    ],
+    "denyWrite": [
+      ".env",
+      ".env.*",
+      "*.pem",
+      "*.key",
+      ".git/hooks",
+      ".pi"
+    ]
   }
 }

@@ -1,0 +1,22 @@
+# Work hub config. Secrets go in .env (see .env.example), never here.
+retention_days = 14
+
+[github]
+user = "your-github-username"          # gh account used for this hub (gh supports several accounts)
+owners = ["your-org"]                  # limit PR searches to these owners; remove to search everywhere
+repos = ["your-org/your-repo"]         # report recently merged PRs in these repos
+merged_days = 2
+
+[jira]
+jql = "assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC, updated DESC"
+max_results = 40
+
+[notion]
+days = 3
+
+[outlook]
+mail_days = 2
+timezone = "UTC"                       # Windows time zone name, e.g. "W. Europe Standard Time"
+
+# [sources]
+# enabled = ["github", "jira", "notion", "outlook", "tasks"]   # override the default list

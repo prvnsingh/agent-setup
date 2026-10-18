@@ -1,6 +1,6 @@
-# Personal defaults (all projects)
+# Global agent defaults (all projects)
 
-- Environment: WSL2 Ubuntu 24.04, zsh. Python via `uv` (`uv run`, `uv add`); Node via mise. Never use sudo.
+- Environment: WSL2 Ubuntu 24.04. Python via `uv` (`uv run`, `uv add`); Node via mise. Never use sudo.
 - Work in small steps. After each change run the narrowest relevant test, and say what you ran and its result.
 - If `PLAN.md` exists, follow it: do one unchecked step, tick it, and stop. Keep findings in `NOTES.md`.
 - Read a file before editing it. Prefer editing over rewriting whole files.
